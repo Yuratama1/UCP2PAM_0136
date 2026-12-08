@@ -18,7 +18,7 @@ data class AuthResponse(
 )
 
 data class User(
-    val id: Int,
+    val id: String,
     val username: String,
-    val email: String
+    val email: String? = null
 )
