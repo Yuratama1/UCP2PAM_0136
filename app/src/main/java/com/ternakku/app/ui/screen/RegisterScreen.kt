@@ -14,14 +14,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ternakku.app.R
 import com.ternakku.app.viewmodel.AuthViewModel
 
 @Composable
@@ -44,39 +50,55 @@ fun RegisterScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(dimensionResource(R.dimen.spacing_xlarge)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "TernakKU",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_small)
+                )
+            )
 
             Text(
-                text = "Buat akun baru",
+                text = stringResource(R.string.register_subtitle),
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_huge)
+                )
+            )
 
             OutlinedTextField(
                 value = username,
                 onValueChange = { username = it },
-                label = { Text("Username") },
+                label = {
+                    Text(stringResource(R.string.username))
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_large)
+                )
+            )
 
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = {
+                    Text(stringResource(R.string.email))
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -84,12 +106,18 @@ fun RegisterScreen(
                 )
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_large)
+                )
+            )
 
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = {
+                    Text(stringResource(R.string.password))
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -98,7 +126,11 @@ fun RegisterScreen(
                 )
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_xxlarge)
+                )
+            )
 
             Button(
                 onClick = {
@@ -114,12 +146,16 @@ fun RegisterScreen(
                 if (isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Text("Daftar")
+                    Text(stringResource(R.string.register_button))
                 }
             }
 
             if (errorMessage != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.spacing_large)
+                    )
+                )
 
                 Text(
                     text = errorMessage,
@@ -128,27 +164,39 @@ fun RegisterScreen(
             }
 
             if (registerSuccess) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.spacing_large)
+                    )
+                )
 
                 Text(
-                    text = "Registrasi berhasil!",
+                    text = stringResource(R.string.register_success),
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.spacing_large)
+                    )
+                )
 
                 Button(
                     onClick = onNavigateToLogin,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Kembali ke Login")
+                    Text(stringResource(R.string.back_to_login))
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_large)
+                )
+            )
 
             Text(
-                text = "Sudah punya akun? Masuk",
+                text = stringResource(R.string.register_prompt),
                 color = MaterialTheme.colorScheme.primary
             )
         }
