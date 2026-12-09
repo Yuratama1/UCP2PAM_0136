@@ -22,3 +22,8 @@ data class User(
     val username: String,
     val email: String? = null
 )
+
+data class RegisterResponse(
+    val message: String,
+    val data: User
+)
