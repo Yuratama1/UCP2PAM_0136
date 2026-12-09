@@ -1,3 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TernakKU</string>
+
+    <!-- Navigasi dan umum -->
+    <string name="back">Kembali</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="edit">Edit</string>
+    <string name="loading">Memuat...</string>
+
+    <!-- Autentikasi -->
+    <string name="login_title">Login TernakKU</string>
+    <string name="login_subtitle">Masuk ke akun Anda</string>
+    <string name="register_subtitle">Buat akun baru</string>
+    <string name="welcome_message">Selamat datang, %1$s!</string>
+
+    <string name="register_title">Daftar Akun</string>
+    <string name="username">Username</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="login_button">Masuk</string>
+    <string name="register_button">Daftar</string>
+    <string name="register_success">Registrasi berhasil!</string>
+    <string name="login_prompt">Belum punya akun? Daftar</string>
+    <string name="register_prompt">Sudah punya akun? Masuk</string>
+    <string name="back_to_login">Kembali ke Login</string>
+
+    <!-- Katalog -->
+    <string name="catalog_title">Katalog Hewan</string>
+    <string name="search_animal">Cari Hewan</string>
+    <string name="search_hint">Masukkan nama atau jenis hewan</string>
+    <string name="add_animal">Tambah Hewan</string>
+    <string name="empty_catalog">Belum ada data hewan.</string>
+    <string name="empty_search">Data hewan tidak ditemukan.</string>
+    <string name="delete_confirmation_title">Konfirmasi Hapus</string>
+    <string name="delete_confirmation_message">Apakah kamu yakin ingin menghapus data %1$s?</string>
+
+    <!-- Form hewan -->
+    <string name="add_animal_title">Tambah Data Hewan</string>
+    <string name="edit_animal_title">Edit Data Hewan</string>
+    <string name="edit_animal_description">Perbarui informasi hewan yang dipilih.</string>
+    <string name="add_animal_description">Lengkapi informasi hewan yang ingin ditambahkan.</string>
+    <string name="animal_name">Nama Hewan</string>
+    <string name="animal_type">Jenis Hewan</string>
+    <string name="birth_date">Tanggal Lahir (Opsional)</string>
+    <string name="birth_date_hint">YYYY-MM-DD</string>
+    <string name="birth_date_help">Kosongkan jika tanggal lahir tidak diketahui.</string>
+    <string name="price">Harga (Rp)</string>
+    <string name="status">Status</string>
+    <string name="status_available">tersedia</string>
+    <string name="status_sold">terjual</string>
+
+    <!-- Pilihan jenis hewan -->
+    <string name="animal_type_cow">Sapi</string>
+    <string name="animal_type_goat">Kambing</string>
+    <string name="animal_type_sheep">Domba</string>
+    <string name="animal_type_buffalo">Kerbau</string>
+    <string name="animal_type_chicken">Ayam</string>
+
+    <!-- Validasi -->
+    <string name="birth_date_invalid">Format tanggal tidak valid (YYYY-MM-DD)</string>
+    <string name="birth_date_future">Tanggal lahir tidak boleh melebihi hari ini</string>
+    <string name="animal_name_required">Nama hewan wajib diisi</string>
+    <string name="price_must_be_number">Harga harus berupa angka</string>
+    <string name="price_cannot_be_negative">Harga tidak boleh negatif</string>
+    <string name="date_format_invalid">Format tanggal tidak valid (YYYY-MM-DD)</string>
+    <string name="date_cannot_be_future">Tanggal lahir tidak boleh melebihi hari ini</string>
+
+    <!-- Informasi data hewan -->
+    <string name="date_unknown">-</string>
+    <string name="date_label">Tanggal Lahir: %1$s</string>
+    <string name="type_label">Jenis: %1$s</string>
+    <string name="price_label">Harga: Rp %1$s</string>
+    <string name="status_label">Status: %1$s</string>
+    <string name="auth_token_missing">Token autentikasi tidak tersedia.</string>
+    <string name="data_unavailable">Data hewan belum dapat ditampilkan.</string>
+
+    <!-- Form tambah dan edit -->
+    <string name="save_animal_data">Simpan Data</string>
+    <string name="save_changes">Simpan Perubahan</string>
+    <string name="optional_birth_date">Tanggal Lahir (Opsional)</string>
+    <string name="birth_date_placeholder">YYYY-MM-DD</string>
 </resources>
