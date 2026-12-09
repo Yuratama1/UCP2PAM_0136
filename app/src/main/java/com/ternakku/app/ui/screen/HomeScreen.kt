@@ -9,27 +9,42 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ternakku.app.data.model.Hewan
 import com.ternakku.app.viewmodel.HewanViewModel
 
 @Composable
 fun HomeScreen(
     token: String?,
-    hewanViewModel: HewanViewModel = viewModel()
+    hewanViewModel: HewanViewModel,
+    onNavigateToTambah: () -> Unit,
+    onNavigateToEdit: (Int) -> Unit
 ) {
     val daftarHewan = hewanViewModel.daftarHewan
     val isLoading = hewanViewModel.isLoading
     val errorMessage = hewanViewModel.errorMessage
+    val successMessage = hewanViewModel.successMessage
+
+    var hewanUntukDihapus by remember {
+        mutableStateOf<Hewan?>(null)
+    }
 
     LaunchedEffect(token) {
         if (!token.isNullOrBlank()) {
@@ -56,6 +71,32 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        Button(
+            onClick = onNavigateToTambah,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isLoading
+        ) {
+            Text("Tambah Hewan")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (successMessage != null) {
+            Text(
+                text = successMessage,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
         when {
             token.isNullOrBlank() -> {
                 Text("Token autentikasi tidak ditemukan")
@@ -72,22 +113,22 @@ fun HomeScreen(
                 }
             }
 
-            errorMessage != null && daftarHewan.isEmpty() -> {
-                Text(
-                    text = errorMessage,
-                    color = MaterialTheme.colorScheme.error
-                )
+            daftarHewan.isEmpty() && errorMessage == null -> {
+                Text("Belum ada data hewan")
             }
 
             daftarHewan.isEmpty() -> {
-                Text("Belum ada data hewan")
+                Text("Data hewan belum dapat ditampilkan.")
             }
 
             else -> {
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(daftarHewan) { hewan ->
+                    items(
+                        items = daftarHewan,
+                        key = { hewan -> hewan.id }
+                    ) { hewan ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             elevation = CardDefaults.cardElevation(
@@ -103,14 +144,92 @@ fun HomeScreen(
                                 )
 
                                 Text("Jenis: ${hewan.jenis}")
-                                Text("Tanggal lahir: ${hewan.tanggal_lahir ?: "-"}")
+                                Text(
+                                    "Tanggal lahir: ${hewan.tanggal_lahir ?: "-"}"
+                                )
                                 Text("Harga: Rp ${hewan.harga}")
                                 Text("Status: ${hewan.status}")
+
+                                Spacer(
+                                    modifier = Modifier.height(12.dp)
+                                )
+
+                                OutlinedButton(
+                                    onClick = {
+                                        onNavigateToEdit(hewan.id)
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = !isLoading
+                                ) {
+                                    Text("Edit")
+                                }
+
+                                TextButton(
+                                    onClick = {
+                                        hewanUntukDihapus = hewan
+                                    },
+                                    enabled = !isLoading,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = "Hapus",
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    hewanUntukDihapus?.let { hewan ->
+        AlertDialog(
+            onDismissRequest = {
+                if (!isLoading) {
+                    hewanUntukDihapus = null
+                }
+            },
+            title = {
+                Text("Konfirmasi Hapus")
+            },
+            text = {
+                Text(
+                    "Apakah kamu yakin ingin menghapus data " +
+                            "\"${hewan.nama}\"?"
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        if (!token.isNullOrBlank()) {
+                            hewanViewModel.deleteHewan(
+                                token = token,
+                                id = hewan.id
+                            )
+                        }
+
+                        hewanUntukDihapus = null
+                    }
+                ) {
+                    Text(
+                        "Ya, Hapus",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        hewanUntukDihapus = null
+                    }
+                ) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 }
