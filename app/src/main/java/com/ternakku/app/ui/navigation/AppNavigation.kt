@@ -1,23 +1,22 @@
 package com.ternakku.app.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.ternakku.app.ui.screen.EditHewanScreen
+import com.ternakku.app.ui.screen.HomeScreen
 import com.ternakku.app.ui.screen.LoginScreen
 import com.ternakku.app.ui.screen.RegisterScreen
-import com.ternakku.app.ui.screen.HomeScreen
+import com.ternakku.app.ui.screen.TambahHewanScreen
+import com.ternakku.app.viewmodel.HewanViewModel
 
 @Composable
 fun AppNavigation() {
@@ -27,6 +26,8 @@ fun AppNavigation() {
     var authToken by remember {
         mutableStateOf<String?>(null)
     }
+
+    val hewanViewModel: HewanViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -41,6 +42,8 @@ fun AppNavigation() {
                 },
                 onLoginSuccess = { token ->
                     authToken = token
+
+                    hewanViewModel.clearMessages()
 
                     navController.navigate("home") {
                         popUpTo("login") {
@@ -60,36 +63,62 @@ fun AppNavigation() {
             )
         }
 
-        // Halaman Home sementara
+        // Halaman Home
         composable("home") {
             HomeScreen(
-                token = authToken
+                token = authToken,
+                hewanViewModel = hewanViewModel,
+                onNavigateToTambah = {
+                    hewanViewModel.clearMessages()
+                    navController.navigate("tambah_hewan")
+                },
+                onNavigateToEdit = { hewanId ->
+                    hewanViewModel.clearMessages()
+                    navController.navigate("edit_hewan/$hewanId")
+                }
             )
         }
-    }
-}
 
-// Home sementara untuk pengujian token JWT
-@Composable
-fun HomePlaceholder(token: String?) {
+        // Halaman Tambah Hewan
+        composable("tambah_hewan") {
+            val token = authToken
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-
-        Text(
-            text = "Selamat datang di TernakKU",
-            style = MaterialTheme.typography.headlineSmall
-        )
-
-        Text(
-            text = if (token != null) {
-                "Token autentikasi berhasil diteruskan"
-            } else {
-                "Token tidak ditemukan"
+            if (!token.isNullOrBlank()) {
+                TambahHewanScreen(
+                    token = token,
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    hewanViewModel = hewanViewModel
+                )
             }
-        )
+        }
+
+        // Halaman Edit Hewan
+        composable(
+            route = "edit_hewan/{hewanId}",
+            arguments = listOf(
+                navArgument("hewanId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+
+            val hewanId =
+                backStackEntry.arguments?.getInt("hewanId") ?: 0
+
+            val token = authToken
+
+            if (!token.isNullOrBlank() && hewanId > 0) {
+                EditHewanScreen(
+                    token = token,
+                    hewanId = hewanId,
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    hewanViewModel = hewanViewModel
+                )
+            }
+        }
     }
 }
