@@ -23,18 +23,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import com.ternakku.app.R
 import com.ternakku.app.data.model.HewanRequest
 import com.ternakku.app.viewmodel.HewanViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private fun validasiTanggal(tanggal: String): String? {
-    if (tanggal.isBlank()) {
-        return null
-    }
+private fun validasiTanggal(tanggal: String): Int? {
+    if (tanggal.isBlank()) return null
 
     val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     format.isLenient = false
@@ -43,16 +43,14 @@ private fun validasiTanggal(tanggal: String): String? {
         format.parse(tanggal)
     } catch (e: Exception) {
         null
-    } ?: return "Format tanggal tidak valid (YYYY-MM-DD)"
+    } ?: return R.string.date_format_invalid
 
     if (format.format(tanggalInput) != tanggal) {
-        return "Format tanggal tidak valid (YYYY-MM-DD)"
+        return R.string.date_format_invalid
     }
 
-    val tanggalHariIni = format.format(Date())
-
-    if (tanggal > tanggalHariIni) {
-        return "Tanggal lahir tidak boleh melebihi hari ini"
+    if (tanggal > format.format(Date())) {
+        return R.string.date_cannot_be_future
     }
 
     return null
@@ -64,11 +62,33 @@ fun TambahHewanScreen(
     onBack: () -> Unit,
     hewanViewModel: HewanViewModel
 ) {
+    val jenisSapi = stringResource(R.string.animal_type_cow)
+
+    val jenisHewan = listOf(
+        jenisSapi,
+        stringResource(R.string.animal_type_goat),
+        stringResource(R.string.animal_type_sheep),
+        stringResource(R.string.animal_type_buffalo),
+        stringResource(R.string.animal_type_chicken)
+    )
+
+    val statusTersedia = stringResource(R.string.status_available)
+    val statusTerjual = stringResource(R.string.status_sold)
+
+    val daftarStatus = listOf(
+        statusTersedia,
+        statusTerjual
+    )
+
     var nama by remember { mutableStateOf("") }
-    var jenis by remember { mutableStateOf("Sapi") }
+    var jenis by remember(jenisSapi) {
+        mutableStateOf(jenisSapi)
+    }
     var tanggalLahir by remember { mutableStateOf("") }
     var harga by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("tersedia") }
+    var status by remember(statusTersedia) {
+        mutableStateOf(statusTersedia)
+    }
 
     var dropdownJenis by remember { mutableStateOf(false) }
     var dropdownStatus by remember { mutableStateOf(false) }
@@ -77,29 +97,21 @@ fun TambahHewanScreen(
         mutableStateOf<String?>(null)
     }
 
-    val jenisHewan = listOf(
-        "Sapi",
-        "Kambing",
-        "Domba",
-        "Kerbau",
-        "Ayam"
-    )
-
-    val daftarStatus = listOf(
-        "tersedia",
-        "terjual"
-    )
-
     val isLoading = hewanViewModel.isLoading
     val errorMessage = hewanViewModel.errorMessage
     val successMessage = hewanViewModel.successMessage
 
-    // Membersihkan pesan lama ketika halaman dibuka
+    // Semua pesan validasi diambil di dalam Composable.
+    val errorNama = stringResource(R.string.animal_name_required)
+    val errorHargaAngka = stringResource(R.string.price_must_be_number)
+    val errorHargaNegatif = stringResource(R.string.price_cannot_be_negative)
+    val errorTanggalFormat = stringResource(R.string.date_format_invalid)
+    val errorTanggalMasaDepan = stringResource(R.string.date_cannot_be_future)
+
     LaunchedEffect(Unit) {
         hewanViewModel.clearMessages()
     }
 
-    // Kembali setelah data berhasil ditambahkan
     LaunchedEffect(successMessage) {
         if (successMessage != null) {
             onBack()
@@ -109,36 +121,45 @@ fun TambahHewanScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(dimensionResource(R.dimen.spacing_xlarge)),
+        verticalArrangement = Arrangement.spacedBy(
+            dimensionResource(R.dimen.spacing_medium)
+        )
     ) {
         Text(
-            text = "Tambah Data Hewan",
+            text = stringResource(R.string.add_animal_title),
             style = MaterialTheme.typography.headlineSmall
         )
 
         Text(
-            text = "Lengkapi informasi hewan yang ingin ditambahkan."
+            text = stringResource(R.string.add_animal_description)
         )
 
+        // Input nama hewan.
         OutlinedTextField(
             value = nama,
             onValueChange = {
                 nama = it
                 validationMessage = null
             },
-            label = { Text("Nama Hewan") },
+            label = {
+                Text(stringResource(R.string.animal_name))
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
 
-        // Dropdown jenis hewan
-        Box(modifier = Modifier.fillMaxWidth()) {
+        // Dropdown jenis hewan.
+        Box(
+            modifier = Modifier.fillMaxWidth()
+        ) {
             OutlinedTextField(
                 value = jenis,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Jenis Hewan") },
+                label = {
+                    Text(stringResource(R.string.animal_type))
+                },
                 trailingIcon = {
                     Text("▼")
                 },
@@ -157,7 +178,9 @@ fun TambahHewanScreen(
             ) {
                 jenisHewan.forEach { pilihan ->
                     DropdownMenuItem(
-                        text = { Text(pilihan) },
+                        text = {
+                            Text(pilihan)
+                        },
                         onClick = {
                             jenis = pilihan
                             dropdownJenis = false
@@ -167,30 +190,38 @@ fun TambahHewanScreen(
             }
         }
 
+        // Input tanggal lahir.
         OutlinedTextField(
             value = tanggalLahir,
             onValueChange = {
                 tanggalLahir = it
                 validationMessage = null
             },
-            label = { Text("Tanggal Lahir (Opsional)") },
-            placeholder = { Text("YYYY-MM-DD") },
+            label = {
+                Text(stringResource(R.string.optional_birth_date))
+            },
+            placeholder = {
+                Text(stringResource(R.string.birth_date_placeholder))
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
 
         Text(
-            text = "Kosongkan jika tanggal lahir tidak diketahui.",
+            text = stringResource(R.string.birth_date_help),
             style = MaterialTheme.typography.bodySmall
         )
 
+        // Input harga.
         OutlinedTextField(
             value = harga,
             onValueChange = {
                 harga = it
                 validationMessage = null
             },
-            label = { Text("Harga (Rp)") },
+            label = {
+                Text(stringResource(R.string.price))
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -198,13 +229,17 @@ fun TambahHewanScreen(
             )
         )
 
-        // Dropdown status
-        Box(modifier = Modifier.fillMaxWidth()) {
+        // Dropdown status.
+        Box(
+            modifier = Modifier.fillMaxWidth()
+        ) {
             OutlinedTextField(
                 value = status,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Status") },
+                label = {
+                    Text(stringResource(R.string.status))
+                },
                 trailingIcon = {
                     Text("▼")
                 },
@@ -223,7 +258,9 @@ fun TambahHewanScreen(
             ) {
                 daftarStatus.forEach { pilihan ->
                     DropdownMenuItem(
-                        text = { Text(pilihan) },
+                        text = {
+                            Text(pilihan)
+                        },
                         onClick = {
                             status = pilihan
                             dropdownStatus = false
@@ -233,41 +270,43 @@ fun TambahHewanScreen(
             }
         }
 
-        // Pesan validasi
-        if (validationMessage != null) {
+        // Pesan validasi.
+        validationMessage?.let { pesan ->
             Text(
-                text = validationMessage!!,
+                text = pesan,
                 color = MaterialTheme.colorScheme.error
             )
         }
 
-        // Pesan error dari API
-        if (errorMessage != null) {
+        // Pesan error API.
+        errorMessage?.let { pesan ->
             Text(
-                text = errorMessage,
+                text = pesan,
                 color = MaterialTheme.colorScheme.error
             )
         }
 
-        // Tombol simpan
+        // Tombol simpan data.
         Button(
             onClick = {
                 val hargaAngka = harga.toIntOrNull()
-                val errorTanggal = validasiTanggal(tanggalLahir)
+                val errorTanggalId = validasiTanggal(tanggalLahir)
+
+                val errorTanggal = when (errorTanggalId) {
+                    R.string.date_format_invalid ->
+                        errorTanggalFormat
+
+                    R.string.date_cannot_be_future ->
+                        errorTanggalMasaDepan
+
+                    else -> null
+                }
 
                 val error = when {
-                    nama.isBlank() ->
-                        "Nama hewan wajib diisi"
-
-                    errorTanggal != null ->
-                        errorTanggal
-
-                    hargaAngka == null ->
-                        "Harga harus berupa angka"
-
-                    hargaAngka < 0 ->
-                        "Harga tidak boleh negatif"
-
+                    nama.isBlank() -> errorNama
+                    errorTanggal != null -> errorTanggal
+                    hargaAngka == null -> errorHargaAngka
+                    hargaAngka < 0 -> errorHargaNegatif
                     else -> null
                 }
 
@@ -294,16 +333,17 @@ fun TambahHewanScreen(
             if (isLoading) {
                 CircularProgressIndicator()
             } else {
-                Text("Simpan Data")
+                Text(stringResource(R.string.save_animal_data))
             }
         }
 
+        // Tombol kembali.
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth(),
             enabled = !isLoading
         ) {
-            Text("Kembali")
+            Text(stringResource(R.string.back))
         }
     }
 }
