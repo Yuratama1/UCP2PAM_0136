@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.ternakku.app.ui.screen.LoginScreen
 import com.ternakku.app.ui.screen.RegisterScreen
+import com.ternakku.app.ui.screen.HomeScreen
 
 @Composable
 fun AppNavigation() {
@@ -61,7 +62,7 @@ fun AppNavigation() {
 
         // Halaman Home sementara
         composable("home") {
-            HomePlaceholder(
+            HomeScreen(
                 token = authToken
             )
         }
