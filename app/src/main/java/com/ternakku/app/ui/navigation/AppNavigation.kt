@@ -66,7 +66,7 @@ fun AppNavigation() {
         // Halaman Home
         composable("home") {
             HomeScreen(
-                token = authToken,
+                token = authToken.orEmpty(),
                 hewanViewModel = hewanViewModel,
                 onNavigateToTambah = {
                     hewanViewModel.clearMessages()
