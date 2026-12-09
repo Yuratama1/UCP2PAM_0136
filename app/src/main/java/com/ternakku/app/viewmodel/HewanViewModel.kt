@@ -17,6 +17,9 @@ class HewanViewModel : ViewModel() {
     var daftarHewan by mutableStateOf<List<Hewan>>(emptyList())
         private set
 
+    var hewanTerpilih by mutableStateOf<Hewan?>(null)
+        private set
+
     var isLoading by mutableStateOf(false)
         private set
 
@@ -25,6 +28,11 @@ class HewanViewModel : ViewModel() {
 
     var successMessage by mutableStateOf<String?>(null)
         private set
+
+    fun clearMessages() {
+        errorMessage = null
+        successMessage = null
+    }
 
     // Mengambil seluruh data hewan
     fun getAllHewan(token: String) {
@@ -44,7 +52,8 @@ class HewanViewModel : ViewModel() {
                         errorMessage = "Respons server kosong"
                     }
                 } else {
-                    errorMessage = "Gagal mengambil data (${response.code()})"
+                    errorMessage =
+                        "Gagal mengambil data (${response.code()})"
                 }
             } catch (e: Exception) {
                 errorMessage = "Tidak dapat terhubung ke server"
@@ -59,12 +68,22 @@ class HewanViewModel : ViewModel() {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
+            hewanTerpilih = null
 
             try {
                 val response = repository.getHewanById(token, id)
 
-                if (!response.isSuccessful) {
-                    errorMessage = "Gagal mengambil detail (${response.code()})"
+                if (response.isSuccessful) {
+                    val result = response.body()
+
+                    if (result != null) {
+                        hewanTerpilih = result.data
+                    } else {
+                        errorMessage = "Respons detail hewan kosong"
+                    }
+                } else {
+                    errorMessage =
+                        "Gagal mengambil detail (${response.code()})"
                 }
             } catch (e: Exception) {
                 errorMessage = "Tidak dapat terhubung ke server"
@@ -87,9 +106,17 @@ class HewanViewModel : ViewModel() {
                 if (response.isSuccessful) {
                     successMessage = response.body()?.message
                         ?: "Data hewan berhasil ditambahkan"
-                    getAllHewan(token)
+
+                    val listResponse = repository.getAllHewan(token)
+
+                    if (listResponse.isSuccessful) {
+                        listResponse.body()?.let {
+                            daftarHewan = it.data
+                        }
+                    }
                 } else {
-                    errorMessage = "Gagal menambahkan data (${response.code()})"
+                    errorMessage =
+                        "Gagal menambahkan data (${response.code()})"
                 }
             } catch (e: Exception) {
                 errorMessage = "Tidak dapat terhubung ke server"
@@ -111,14 +138,23 @@ class HewanViewModel : ViewModel() {
             successMessage = null
 
             try {
-                val response = repository.updateHewan(token, id, request)
+                val response =
+                    repository.updateHewan(token, id, request)
 
                 if (response.isSuccessful) {
                     successMessage = response.body()?.message
                         ?: "Data hewan berhasil diperbarui"
-                    getAllHewan(token)
+
+                    val listResponse = repository.getAllHewan(token)
+
+                    if (listResponse.isSuccessful) {
+                        listResponse.body()?.let {
+                            daftarHewan = it.data
+                        }
+                    }
                 } else {
-                    errorMessage = "Gagal memperbarui data (${response.code()})"
+                    errorMessage =
+                        "Gagal memperbarui data (${response.code()})"
                 }
             } catch (e: Exception) {
                 errorMessage = "Tidak dapat terhubung ke server"
@@ -136,14 +172,23 @@ class HewanViewModel : ViewModel() {
             successMessage = null
 
             try {
-                val response = repository.deleteHewan(token, id)
+                val response =
+                    repository.deleteHewan(token, id)
 
                 if (response.isSuccessful) {
                     successMessage = response.body()?.message
                         ?: "Data hewan berhasil dihapus"
-                    getAllHewan(token)
+
+                    val listResponse = repository.getAllHewan(token)
+
+                    if (listResponse.isSuccessful) {
+                        listResponse.body()?.let {
+                            daftarHewan = it.data
+                        }
+                    }
                 } else {
-                    errorMessage = "Gagal menghapus data (${response.code()})"
+                    errorMessage =
+                        "Gagal menghapus data (${response.code()})"
                 }
             } catch (e: Exception) {
                 errorMessage = "Tidak dapat terhubung ke server"
