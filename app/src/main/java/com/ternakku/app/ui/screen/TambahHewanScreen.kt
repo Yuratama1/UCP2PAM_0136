@@ -1,8 +1,6 @@
 package com.ternakku.app.ui.screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,8 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -56,6 +56,7 @@ private fun validasiTanggal(tanggal: String): Int? {
     return null
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahHewanScreen(
     token: String,
@@ -101,7 +102,6 @@ fun TambahHewanScreen(
     val errorMessage = hewanViewModel.errorMessage
     val successMessage = hewanViewModel.successMessage
 
-    // Semua pesan validasi diambil di dalam Composable.
     val errorNama = stringResource(R.string.animal_name_required)
     val errorHargaAngka = stringResource(R.string.price_must_be_number)
     val errorHargaNegatif = stringResource(R.string.price_cannot_be_negative)
@@ -150,7 +150,11 @@ fun TambahHewanScreen(
         )
 
         // Dropdown jenis hewan.
-        Box(
+        ExposedDropdownMenuBox(
+            expanded = dropdownJenis,
+            onExpandedChange = {
+                dropdownJenis = !dropdownJenis
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             OutlinedTextField(
@@ -161,16 +165,16 @@ fun TambahHewanScreen(
                     Text(stringResource(R.string.animal_type))
                 },
                 trailingIcon = {
-                    Text("▼")
+                    ExposedDropdownMenuDefaults.TrailingIcon(
+                        expanded = dropdownJenis
+                    )
                 },
                 modifier = Modifier
+                    .menuAnchor()
                     .fillMaxWidth()
-                    .clickable {
-                        dropdownJenis = true
-                    }
             )
 
-            DropdownMenu(
+            ExposedDropdownMenu(
                 expanded = dropdownJenis,
                 onDismissRequest = {
                     dropdownJenis = false
@@ -230,7 +234,11 @@ fun TambahHewanScreen(
         )
 
         // Dropdown status.
-        Box(
+        ExposedDropdownMenuBox(
+            expanded = dropdownStatus,
+            onExpandedChange = {
+                dropdownStatus = !dropdownStatus
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             OutlinedTextField(
@@ -241,16 +249,16 @@ fun TambahHewanScreen(
                     Text(stringResource(R.string.status))
                 },
                 trailingIcon = {
-                    Text("▼")
+                    ExposedDropdownMenuDefaults.TrailingIcon(
+                        expanded = dropdownStatus
+                    )
                 },
                 modifier = Modifier
+                    .menuAnchor()
                     .fillMaxWidth()
-                    .clickable {
-                        dropdownStatus = true
-                    }
             )
 
-            DropdownMenu(
+            ExposedDropdownMenu(
                 expanded = dropdownStatus,
                 onDismissRequest = {
                     dropdownStatus = false
