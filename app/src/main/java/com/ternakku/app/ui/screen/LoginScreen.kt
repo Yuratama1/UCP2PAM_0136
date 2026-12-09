@@ -23,11 +23,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ternakku.app.R
 import com.ternakku.app.viewmodel.AuthViewModel
 
 @Composable
@@ -44,7 +46,6 @@ fun LoginScreen(
     val loginSuccess = authViewModel.loginSuccess
     val username = authViewModel.username
 
-    // Meneruskan token setelah login berhasil
     LaunchedEffect(loginSuccess) {
         if (loginSuccess) {
             authViewModel.authToken?.let { token ->
@@ -60,29 +61,39 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(dimensionResource(R.dimen.spacing_xlarge)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "TernakKU",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_small)
+                )
+            )
 
             Text(
-                text = "Masuk ke akun Anda",
+                text = stringResource(R.string.login_subtitle),
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_huge)
+                )
+            )
 
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = {
+                    Text(stringResource(R.string.email))
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -90,12 +101,18 @@ fun LoginScreen(
                 )
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_large)
+                )
+            )
 
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = {
+                    Text(stringResource(R.string.password))
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -104,7 +121,11 @@ fun LoginScreen(
                 )
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_xxlarge)
+                )
+            )
 
             Button(
                 onClick = {
@@ -116,12 +137,16 @@ fun LoginScreen(
                 if (isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Text("Masuk")
+                    Text(stringResource(R.string.login_button))
                 }
             }
 
             if (errorMessage != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.spacing_large)
+                    )
+                )
 
                 Text(
                     text = errorMessage,
@@ -130,18 +155,29 @@ fun LoginScreen(
             }
 
             if (loginSuccess) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.spacing_large)
+                    )
+                )
 
                 Text(
-                    text = "Selamat datang, ${username ?: ""}!",
+                    text = stringResource(
+                        R.string.welcome_message,
+                        username.orEmpty()
+                    ),
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_xxlarge)
+                )
+            )
 
             Text(
-                text = "Belum punya akun? Daftar",
+                text = stringResource(R.string.login_prompt),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable {
                     onNavigateToRegister()
